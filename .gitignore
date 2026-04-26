@@ -1,0 +1,13 @@
+Config.xcconfig
+
+.DS_Store
+
+
+*.xcuserstate
+xcuserdata/
+DerivedData/
+build/
+*.swp
+
+.swiftpm/
+.build/
