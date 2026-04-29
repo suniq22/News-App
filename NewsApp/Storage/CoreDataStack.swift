@@ -2,11 +2,16 @@ import CoreData
 
 final class CoreDataStack {
     static let shared = CoreDataStack()
+
     let persistentContainer: NSPersistentContainer
+
+    var viewContext: NSManagedObjectContext {
+        persistentContainer.viewContext
+    }
 
     private init() {
         persistentContainer = NSPersistentContainer(name: "NewsApp")
-        persistentContainer.loadPersistentStores { (_, error) in
+        persistentContainer.loadPersistentStores { _, error in
             if let error = error as NSError? {
                 fatalError("Unresolved error \(error), \(error.userInfo)")
             }
@@ -14,8 +19,14 @@ final class CoreDataStack {
         persistentContainer.viewContext.automaticallyMergesChangesFromParent = true
     }
 
-    var viewContext: NSManagedObjectContext {
-        return persistentContainer.viewContext
+    func performBackgroundTask(_ block: @escaping (NSManagedObjectContext) throws -> Void) async throws {
+        let context = persistentContainer.newBackgroundContext()
+        try await context.perform {
+            try block(context)
+            if context.hasChanges {
+                try context.save()
+            }
+        }
     }
 
     func saveContext() throws {
@@ -23,11 +34,5 @@ final class CoreDataStack {
         if context.hasChanges {
             try context.save()
         }
-    }
-
-    func newBackgroundContext() -> NSManagedObjectContext {
-        let context = persistentContainer.newBackgroundContext()
-        context.automaticallyMergesChangesFromParent = true
-        return context
     }
 }

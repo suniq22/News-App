@@ -8,4 +8,11 @@ enum DateFormatters {
         formatter.timeZone = TimeZone(identifier: "UTC")
         return formatter
     }()
+
+    static let displayDate: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "MMM d, yyyy"
+        formatter.locale = Locale.current
+        return formatter
+    }()
 }
